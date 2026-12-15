@@ -23,3 +23,11 @@
 - **Decision & justification:** Двухуровневая композиция (`useLocalStorage<T>` в `shared/lib/hooks` + доменный хук `useSavedLocations`) — сохраняет низкую связность и соответствует слоям FSD: `useLocalStorage<T>` остаётся переиспользуемым и изолированно тестируется на ошибки JSON и недоступность хранилища, а доменный хук скрывает от UI-компонентов детали гидратации и синхронизации с редьюсером.
 - **Concepts explained:** Композиция кастомных хуков и отделение инфраструктурных эффектов от доменного управления состоянием.
 - **TODO:** Реализовать `useLocalStorage<T>` и `useSavedLocations` с unit-тестами; разобрать точки принятия решений по `useEffect` (сетевые запросы), `ErrorBoundary` и стратегии тестирования.
+
+## 2026-12-15 — Реализация useLocalStorage, useSavedLocations и выбор источника данных
+
+- **Did:** Реализован универсальный хук `useLocalStorage<T>` в `src/shared/lib/hooks/`, доменный хук `useSavedLocations` в `src/entities/weather/model/` и покрыты unit-тестами на Vitest; выбран `MockWeatherAdapter` (разрешённый в `docs/TASK.md` локальный асинхронный мок с задержкой и поддержкой `AbortSignal`).
+- **Options considered:** Ленивая инициализация `useState` / `useReducer` против синхронизации в `useEffect`; внешний API против локального асинхронного мока.
+- **Decision & justification:** Ленивое чтение при монтировании, безопасная обработка ошибок `JSON.parse` и квот хранилища через `try/catch`, а также локальный `MockWeatherAdapter` с `AbortSignal` для предсказуемой работы приложения и деплоя без зависимости от сети.
+- **Concepts explained:** Ленивая инициализация состояния, защита от затирания `localStorage` при первом рендере и контракт `AbortSignal` для асинхронных адаптеров.
+- **TODO:** Разобрать проектирование `useEffect` для поиска и индивидуального `refetch`, затем `ErrorBoundary`, стратегию тестирования и сборку UI.
