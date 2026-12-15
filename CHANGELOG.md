@@ -39,3 +39,11 @@
 - **Decision & justification:** Два специализированных хука (`useWeatherSearch` с триггером `{ query, units, requestId }` и эффект синхронизации `refetch` с `Map<id, AbortController>`) — строго выполняет требование запускать оба типа запросов через `useEffect` с корректной очисткой, изолирует асинхронную логику по слоям FSD и надёжно защищает от race conditions и утечек памяти.
 - **Concepts explained:** Паттерн очистки асинхронных эффектов через `AbortController` и управление пулом активных запросов для элементов коллекции.
 - **TODO:** Реализовать адаптер погоды (`MockWeatherAdapter`) и оба хука с `useEffect`; разобрать две оставшиеся точки принятия решений (`ErrorBoundary` и стратегию тестирования) и собрать UI.
+
+## 2026-12-15 — Реализация MockWeatherAdapter, эффектов загрузки и архитектура ErrorBoundary
+
+- **Did:** Реализованы `MockWeatherAdapter` (`src/entities/weather/api/`), хук поиска `useWeatherSearch` (`src/features/search-weather/model/`) и синхронизация `refetch` через `Map<id, AbortController>` в `useSavedLocations` с unit-тестами; спроектирована архитектура `ErrorBoundary`.
+- **Options considered:** Единый верхнеуровневый `ErrorBoundary` вокруг основного дерева `App` vs локальные `ErrorBoundary` по секциям vs комбинированный подход (критерии: область перехвата, механизм восстановления через `onReset`/`key`, разделение логирования в `componentDidCatch` и fallback UI, выброс ошибки в фазе рендера через булев стейт; чтение: `docs/README.md` — Error Boundaries).
+- **Decision & justification:** Единый верхнеуровневый `ErrorBoundary` вокруг основного дерева `App` с fallback UI, кнопкой «Try again» (сброс `hasError` и тестового флага через `onReset` / смену `key`), логированием через `componentDidCatch` в `console.error` и тестовой кнопкой-триггером через стейт `shouldThrow` — обеспечивает надёжный перехват любых ошибок рендера и полное восстановление интерфейса без перезагрузки страницы.
+- **Concepts explained:** Разница между ошибками в обработчиках событий и ошибками фазы рендера, а также синхронизация сброса границы ошибок с состоянием упавшего дочернего компонента.
+- **TODO:** Разобрать последнюю точку принятия решений (стратегия тестирования UI и интеграции) и реализовать UI-компоненты (`ErrorBoundary`, `SearchBar`, `WeatherCard`, `SavedLocations`, `App`) с тестами.
