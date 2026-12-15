@@ -13,3 +13,4 @@ export type {
   WeatherApiPort,
   WeatherData,
 } from './model/types';
+export { WeatherCard, type WeatherCardLocation, type WeatherCardProps } from './ui/WeatherCard';
