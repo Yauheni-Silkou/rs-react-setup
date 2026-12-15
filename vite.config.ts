@@ -18,7 +18,7 @@ import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/yauheni-silkou/',
+  base: '/rs-react-setup/',
   plugins: [react()],
   test: {
     globals: true,
