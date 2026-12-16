@@ -18,6 +18,8 @@ export interface WeatherCardProps {
   onRemove?: () => void;
 }
 
+type WeatherVisualTheme = 'clear' | 'cloudy' | 'overcast' | 'rain' | 'snow' | 'thunderstorm';
+
 const WMO_WEATHER_LABELS: Readonly<Record<number, string>> = {
   0: 'Clear sky',
   1: 'Mainly clear',
@@ -42,6 +44,28 @@ const WMO_WEATHER_LABELS: Readonly<Record<number, string>> = {
 
 function getWeatherDescription(code: number): string {
   return WMO_WEATHER_LABELS[code] ?? `Weather code ${String(code)}`;
+}
+
+function getWeatherVisualTheme(code?: number): WeatherVisualTheme | undefined {
+  if (code === undefined) {
+    return undefined;
+  }
+  if (code === 0 || code === 1) {
+    return 'clear';
+  }
+  if (code === 2) {
+    return 'cloudy';
+  }
+  if (code === 3 || code === 45 || code === 48) {
+    return 'overcast';
+  }
+  if (code >= 71 && code <= 77) {
+    return 'snow';
+  }
+  if (code >= 95) {
+    return 'thunderstorm';
+  }
+  return 'rain';
 }
 
 function formatFetchedTime(timestamp?: number): string | null {
@@ -138,9 +162,10 @@ export function WeatherCard({
 }: WeatherCardProps): JSX.Element {
   const { name, units, status, weather, error } = location;
   const isLoading = status === 'loading';
+  const weatherTheme = getWeatherVisualTheme(weather?.code);
 
   return (
-    <article className="weather-card" aria-busy={isLoading}>
+    <article className="weather-card" aria-busy={isLoading} data-weather={weatherTheme}>
       <header className="weather-card__header">
         <h3 className="weather-card__title">{name}</h3>
         <span className="weather-card__badge">{units === 'metric' ? '°C' : '°F'}</span>

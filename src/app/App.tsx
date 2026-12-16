@@ -11,6 +11,7 @@ import {
   type WeatherApiPort,
 } from '../entities/weather';
 import { SearchBar } from '../features/search-weather';
+import logoUrl from '../shared/assets/logo-no-bg.png';
 import { CrashTrigger, ErrorBoundary } from '../shared/ui';
 import { SavedLocations } from '../widgets/saved-locations';
 import './App.css';
@@ -22,9 +23,14 @@ export interface AppProps {
 function DashboardHeader(): JSX.Element {
   return (
     <header className="dashboard__header">
-      <div>
-        <h1 className="dashboard__title">Weather Dashboard</h1>
-        <p className="dashboard__subtitle">Search current conditions and track your saved cities</p>
+      <div className="dashboard__brand">
+        <img src={logoUrl} alt="" aria-hidden="true" className="dashboard__logo" />
+        <div>
+          <h1 className="dashboard__title">Weather Dashboard</h1>
+          <p className="dashboard__subtitle">
+            Search current conditions and track your saved cities
+          </p>
+        </div>
       </div>
       <CrashTrigger />
     </header>
