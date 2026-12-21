@@ -11,7 +11,7 @@ export interface AppProps {
 export function App({ apiAdapter }: AppProps): ReactElement {
   return (
     <CharacterApiProvider adapter={apiAdapter}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <AppRouter />
       </BrowserRouter>
     </CharacterApiProvider>
