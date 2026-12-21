@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
-import { APP_ROUTES } from '../../../shared/config';
+import { APP_ROUTES, EXTERNAL_LINKS } from '../../../shared/config';
 import { buildCatalogSearchParams } from '../../../shared/lib/url';
 
 const BACK_TO_CATALOG_URL = `${APP_ROUTES.root}?${buildCatalogSearchParams({}).toString()}`;
@@ -19,7 +19,7 @@ export function AboutPage(): ReactElement {
       <p className="info-page__text">
         Created by <strong>Yauheni Silkou</strong> as part of the{' '}
         <a
-          href="https://rs.school"
+          href={EXTERNAL_LINKS.rsSchoolReactCourse}
           target="_blank"
           rel="noopener noreferrer"
           className="external-link"
