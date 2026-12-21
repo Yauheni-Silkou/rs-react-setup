@@ -1,0 +1,1 @@
+export { parseCharacterId } from './parseCharacterId';
