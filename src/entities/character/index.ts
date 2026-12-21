@@ -10,3 +10,5 @@ export type {
   FetchCharactersQuery,
   PaginationInfo,
 } from './model';
+export { CharacterCard, CharacterDetailsCard } from './ui';
+export type { CharacterCardProps, CharacterDetailsCardProps } from './ui';
