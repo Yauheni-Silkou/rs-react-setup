@@ -69,3 +69,27 @@
   - `pnpm lint` & `pnpm format`: PASS
   - `pnpm test --coverage`: PASS (Statements: XX%, Branches: XX%, Functions: XX%, Lines: XX%)
   - `pnpm build` & Playwright E2E: PASS
+
+## Session 2 — 2026-12-22 — Implementation, Testing, Verification & Deployment
+
+- **Branch:** `routing_yauheni-silkou` (target: `routing`)
+- **Summary:** Completed the end-to-end implementation, unit/integration test suite, Playwright E2E suite, static verification checks, and production SPA deployment for the **Character Catalog** application.
+
+### Changes Completed
+
+- **Shared Configuration, URL State & API Layer:**
+  - Added centralized route and Rick and Morty API configuration in `src/shared/config/`.
+  - Implemented a pure, type-safe URL search parameter parser and normalizer (`?page=1` enforced by default, invalid `page` parameters normalized via `{ replace: true }`, and `?search=` queries resetting `page` to `1`) alongside a positive-integer `:id` parameter validator.
+  - Built a typed `rickAndMortyAdapter` with runtime response validation, `response.ok` error handling, and `AbortController` request cancellation, injected into the component tree via `CharacterApiProvider`.
+- **Routing, Master-Detail UI & Pages:**
+  - Configured declarative client-side routing (`BrowserRouter` + `Routes`) in `AppRouter` with `MainLayout` (`NavLink` navigation + `<Outlet />`).
+  - Implemented `CatalogPage` with a master-detail split layout combining `CharacterListPanel` (search bar, character grid/list, pagination controls) and `CharacterDetailPanel` (`/character/:id` rendered via `<Outlet />` with its own loading spinner, error feedback, and close link preserving `location.search`).
+  - Added `AboutPage` (`/about`) and an in-place `*` `404` fallback page (`NotFoundPage`) that keeps the unrecognized URL visible alongside a link back to `/?page=1`.
+- **Testing & Quality Gates:**
+  - Replaced starter template tests with comprehensive Vitest + React Testing Library unit and integration tests using `<MemoryRouter>` and mocked `CharacterApiProvider` (`pnpm coverage` passed: Statements `93.53%`, Branches `84.75%`, Functions `94.52%`, Lines `93.88%`).
+  - Implemented deterministic Playwright E2E specs (`e2e/catalog-pagination.spec.ts`, `e2e/master-detail.spec.ts`, `e2e/navigation-404.spec.ts`) using `page.route` network interception against `pnpm build && pnpm preview` on headless Chromium.
+  - Verified clean execution across `node scripts/verify-harness.mjs`, `pnpm lint`, `pnpm format`, and `pnpm build` with zero errors or warnings.
+- **Deployment:**
+  - Deployed the production bundle to `https://yauheni-silkou.github.io/rs-react-setup/` with SPA client-side routing fallback configured via `.github/workflows/deploy-pages.yml`.
+- **AI Assistance:**
+  - Used AI assistant for architectural tradeoff analysis (Decision Points 1–4), FSD module boundary and TypeScript strictness checks, Vitest/Playwright test case planning, and `CHANGELOG.md` formatting; all code, tests, and deployment steps were reviewed and verified locally.
