@@ -55,3 +55,12 @@
 - **Decision & justification:** Chose `page.route`-mocked modular Playwright specs (`e2e/cart-flow.spec.ts` and `e2e/theme.spec.ts`) running headlessly against `pnpm build && pnpm preview` — "Stubbing the product API via `page.route` eliminates external network flakiness against the production preview build, splitting specs by user journey keeps E2E diagnostics focused, and role-based assertions verify real user-visible behavior across navigation and reloads."
 - **Concepts explained:** Deterministic `page.route` network interception, production preview E2E execution (`pnpm build && pnpm preview`), and accessible role-based locators.
 - **TODO:** Implement the app in small vertical slices, run `pnpm test`, `pnpm lint`, `pnpm format`, and `pnpm e2e`, and finalize the Feature 6 rationale.
+
+## 2026-12-29 — Final Verification, Coverage & Deployment
+
+- **Did:** Completed vertical-slice implementation of Mini-shop (`shared/`, `store/`, `features/theme/`, `features/catalog/`, `features/cart/`, `pages/`, `app/`), unit/integration tests (`Vitest + RTL`), Playwright E2E specs (`e2e/cart-flow.spec.ts`, `e2e/theme.spec.ts`), and GitHub Pages deployment with SPA fallback.
+- **Verification & Coverage:**
+  - `node scripts/verify-harness.mjs`, `pnpm lint`, `pnpm format`, and `pnpm build`: PASS (0 warnings, 0 errors).
+  - `pnpm coverage`: PASS — Statements `93.15%` (≥ 80%), Branches `86.23%` (≥ 50%), Functions `98.71%` (≥ 50%), Lines `92.39%` (≥ 80%).
+  - `pnpm exec playwright test`: PASS (headless Chromium against `pnpm build && pnpm preview`).
+- **Deployment:** Deployed with `404.html` SPA fallback so direct navigation and reloads on `/cart` resolve cleanly.
