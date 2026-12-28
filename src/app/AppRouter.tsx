@@ -18,7 +18,7 @@ export function AppRoutes(): JSX.Element {
 
 export function AppRouter(): JSX.Element {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AppRoutes />
     </BrowserRouter>
   );
