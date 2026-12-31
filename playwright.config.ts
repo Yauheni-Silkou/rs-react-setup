@@ -14,25 +14,39 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+const PREVIEW_PORT = 4173;
+const PREVIEW_HOST = '127.0.0.1';
+const BASE_URL = `http://${PREVIEW_HOST}:${PREVIEW_PORT}`;
 
-// https://playwright.dev/docs/test-configuration
+const nodeProcess: unknown = Reflect.get(globalThis, 'process');
+const nodeEnv: unknown =
+  typeof nodeProcess === 'object' && nodeProcess !== null
+    ? Reflect.get(nodeProcess, 'env')
+    : undefined;
+const isCi = typeof nodeEnv === 'object' && nodeEnv !== null && Boolean(Reflect.get(nodeEnv, 'CI'));
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: 'html',
+  forbidOnly: isCi,
+  retries: isCi ? 2 : 0,
+  workers: isCi ? 1 : undefined,
+  reporter: 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: BASE_URL,
+    headless: true,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // E2E runs against the production build, matching how the app is graded.
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   webServer: {
-    command: `pnpm build && pnpm preview --port ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm build && pnpm preview --host ${PREVIEW_HOST} --port ${PREVIEW_PORT}`,
+    url: BASE_URL,
+    reuseExistingServer: !isCi,
     timeout: 120_000,
   },
 });
